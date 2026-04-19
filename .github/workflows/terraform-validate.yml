@@ -1,0 +1,38 @@
+name: Terraform Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.7.0"
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Validate iam-role module
+        working-directory: modules/iam-role
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Validate iam-policy module
+        working-directory: modules/iam-policy
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Validate cross-account-role module
+        working-directory: modules/cross-account-role
+        run: |
+          terraform init -backend=false
+          terraform validate
